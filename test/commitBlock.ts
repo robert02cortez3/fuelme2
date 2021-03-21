@@ -1,14 +1,14 @@
 import chai from "chai";
 import { ethers } from "hardhat";
 import { solidity } from "ethereum-waffle";
-import { Fuel } from "../typechain/Fuel";
+import { Fuel } from "../typechain/Fuel.d";
 import { 
     computeCommitmentHash,
     computeDigestCommitmentHash,
     computeBlockId,
     computeTransactionsLength,
     EMPTY_BLOCK_ID,
-} from './protocol/block';
+} from '../protocol/block';
 
 chai.use(solidity);
 const { expect } = chai;
@@ -87,5 +87,14 @@ describe("commitBlock", async () => {
             commitmentHash: computeCommitmentHash(transactions),
             length: computeTransactionsLength(transactions),
         });
+
+        // Check for correctness.
+		expect(await fuel.getBlockCommitmentChild(
+            previousBlockHash,
+            0,
+        )).to.equal(blockHash);
+		expect(await fuel.getBlockCommitmentNumChildren(
+            previousBlockHash
+        )).to.equal(1);
     });
 });
